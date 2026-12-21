@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness design decisions</title>
+<meta name="claude:search" content="A quiz website of more than a thousand situation-based multiple-choice questions on agentic harness design decisions, drawn from the book Enterprise Agentic Harness Engineering. Pick a part, chapter or drill, answer, and every answer explains the right choice, why the others fail, and the pattern trade-offs. Styled like a book's pattern index with coloured parts, an isometric layer stack and progress tracking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#home" data-go="home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 10 16 17 3 10Z" fill="#087068"/><path d="M3 15l13 7 13-7" fill="none" stroke="#4038c8" stroke-width="3"/><path d="M3 21l13 7 13-7" fill="none" stroke="#c04008" stroke-width="3"/></svg>
+      <span>Harness <i>Design Decisions</i></span>
+    </a>
+    <nav>
+      <a href="#home" data-go="home">Home</a>
+      <a href="#chapters" data-go="chapters">Chapters</a>
+      <a href="#progress" data-go="progress">Progress</a>
+    </nav>
+  </div>
+  <div class="rainbow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<section id="v-home" class="view">
+  <div class="hero band">
+    <div class="wrap hgrid">
+      <div class="hcopy">
+        <p class="kicker">From <i>Enterprise Agentic Harness Engineering: System Design Patterns</i></p>
+        <h1>Make the call an architect would make.</h1>
+        <p class="deck">Real situations from eight enterprises. Pick the design, then see why it holds up in production, why the alternatives fail, and what each pattern costs you.</p>
+        <div class="cta">
+          <button class="btn primary" id="go-quick">Start a 10-question round</button>
+          <button class="btn ghost" data-go="chapters">Choose a chapter</button>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <figure class="stack" aria-label="The harness as six stacked layers, one per part of the book. Click a layer to practise that part.">
+        <svg id="stack" viewBox="0 0 520 470" role="img"></svg>
+        <figcaption>The harness, layer by layer. Click a layer to practise that part.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="band modes-band">
+    <div class="wrap">
+      <h2>Four ways to practise</h2>
+      <p class="sub">Every question comes from the book's patterns, lessons and company cases.</p>
+      <div class="modes" id="modes"></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <h2>Practise by part</h2>
+      <p class="sub">Six parts, 26 chapters. Your progress is saved in this browser.</p>
+      <div class="parts" id="parts"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHAPTERS ============ -->
+<section id="v-chapters" class="view" hidden>
+  <div class="band">
+    <div class="wrap">
+      <h2 class="big">Choose your round</h2>
+      <div class="setup">
+        <div class="field">
+          <label for="sel-mode">Question type</label>
+          <select id="sel-mode"></select>
+        </div>
+        <div class="field">
+          <label for="sel-len">Length</label>
+          <select id="sel-len">
+            <option value="10">10 questions</option>
+            <option value="20" selected>20 questions</option>
+            <option value="50">50 questions</option>
+            <option value="0">Every question in scope</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="chk-new"> Prefer questions I haven't answered</label>
+      </div>
+      <div id="chlist"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="v-quiz" class="view" hidden>
+  <div class="qhead">
+    <div class="wrap qmeta">
+      <button class="link" id="q-quit">← End round</button>
+      <span id="q-where"></span>
+      <span id="q-score"></span>
+    </div>
+    <div class="meter"><i id="q-meter"></i></div>
+  </div>
+  <div class="band qband">
+    <div class="wrap qgrid">
+      <article class="qcard" id="qcard">
+        <div class="qtags"><span class="tag" id="q-type"></span><span class="co" id="q-co"></span><span class="qn" id="q-n"></span></div>
+        <p class="situ" id="q-situ"></p>
+        <h3 id="q-q"></h3>
+        <ol class="opts" id="q-opts"></ol>
+        <p class="hint">Keys: 1–4 or A–D to answer, Enter for next.</p>
+      </article>
+      <aside class="fb" id="fb" hidden>
+        <div class="verdict" id="fb-verdict"></div>
+        <div class="fbbody">
+          <p class="lbl">The best decision</p>
+          <p class="ans" id="fb-ans"></p>
+          <p id="fb-why"></p>
+          <div id="fb-pick"></div>
+          <blockquote id="fb-take"></blockquote>
+          <div id="fb-cards"></div>
+        </div>
+        <button class="btn primary next" id="q-next">Next question →</button>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="v-results" class="view" hidden>
+  <div class="band">
+    <div class="wrap rgrid">
+      <div class="ring" id="r-ring"></div>
+      <div>
+        <h2 class="big" id="r-title"></h2>
+        <p class="deck" id="r-deck"></p>
+        <div class="cta">
+          <button class="btn primary" id="r-again">Another round, same scope</button>
+          <button class="btn ghost" id="r-wrong">Retry the ones I missed</button>
+          <button class="btn ghost" data-go="chapters">Choose a chapter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <h2>Review</h2>
+      <div id="r-list" class="review"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<section id="v-progress" class="view" hidden>
+  <div class="band">
+    <div class="wrap">
+      <h2 class="big">Your progress</h2>
+      <p class="sub" id="p-sub"></p>
+      <div id="p-list" class="plist"></div>
+      <div class="cta">
+        <button class="btn ghost" id="p-missed">Practise everything I've missed</button>
+        <button class="btn ghost danger" id="p-reset">Reset progress</button>
+      </div>
+      <p class="confirm" id="p-confirm" hidden>Reset all saved answers in this browser? <button class="link" id="p-yes">Yes, reset</button> <button class="link" id="p-no">Cancel</button></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap foot">
+    <p>Questions are drawn from <i>Enterprise Agentic Harness Engineering: System Design Patterns</i> by Ashish Patel: its patterns, chapter lessons and the eight companies used as running cases. The companies are the book's fictional examples.</p>
+    <p class="muted" id="f-count"></p>
+  </div>
+</footer>
+
+<script src="data/book.js"></script>
+<script src="data/decisions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
